@@ -809,17 +809,53 @@ body.quick .readerbar{position:sticky;top:0;background:var(--bg);z-index:10}
 .readintro+*{margin-top:24px}
 @media(max-width:860px){.site-nav .nav-inner:before{content:attr(data-label);font-weight:bold;margin-right:auto}.qhero,.qpart{gap:26px;flex-direction:column;padding:32px 0}.qhero{padding-top:0}.qhero>*,.qpart>*{width:100%}.story{max-width:600px;font-size:16px}.routeart{margin-top:16px;width:70%}.readmodes button{font-size:14px;padding:9px 11px}.readerbar a{font-size:17px;gap:5px}.readerbar svg{width:26px}.story footer,.readnext{gap:5px}.qnote{padding:22px}.story h1{font-size:clamp(30px,8.7vw,46px)}}
 @media(max-width:385px){.readerbar a svg,.nav-mastery{display:none}.readmodes button{padding-inline:8px}.qticket{padding:16px}}
-.roadmap a{display:grid;grid-template-columns:32px 1fr 16px;gap:8px;align-items:center;color:var(--muted-ink);font-size:15px;line-height:1.55;padding:12px 0;border-bottom:1px solid var(--line);text-decoration:none}
-.roadmap a:last-child{border:0;padding-bottom:0}
-.roadmap a:hover,.roadmap a:focus-visible{background:#edf6f0;color:#134e42}
-.roadmap b{font:700 16px var(--mono);color:var(--accent-dark)}
-.roadmap strong{display:block;color:var(--ink);font-size:17px}
-.story [id]{scroll-margin-top:96px}
-.story .qhero h1{font-size:clamp(28px,4vw,49px)}
-.story .qhero{padding-top:0;gap:5%}
-.story .qhero>*{width:47.5%}
-.story .qhero .roadmap{padding:24px 28px}
-@media(max-width:860px){.story .qhero>*{width:100%}.story .qhero{gap:12px}.story .qhero .roadmap{padding:18px}.story .routeart{display:none}.story .qhero h1{font-size:clamp(26px,8vw,38px)}}
+.story{max-width:1160px}
+.flowhead,.flowlabel,.stepbar,#stepNav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.flowhead h1{font-size:clamp(27px,3.4vw,46px);margin:8px 0}
+.flowhead p{margin:0}
+.flowhead .routeart{width:28%;margin:0}
+.flowlabel{justify-content:flex-start;font-size:14px;color:var(--muted-ink);margin:28px 0 12px}
+.flowlabel strong{font-size:19px;color:var(--ink)}
+.flowline{display:grid;grid-template-columns:repeat(6,1fr);gap:28px}
+.story button{cursor:pointer}
+.flowline button,.branches button{position:relative;text-align:left;font:inherit;background:white;color:var(--ink);border:1px solid #b9cfc6;border-radius:15px;padding:16px 12px;box-shadow:0 4px 10px #13483508}
+.flowline span{display:flex;align-items:center;justify-content:space-between;color:var(--green);font:bold 15px var(--mono);margin-bottom:16px}
+.flowline svg{width:30px;height:30px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.flowline strong,.branches strong{font-size:20px;display:block}
+.flowline button:last-child{background:#155949;color:white}
+.flowline button:last-child :is(small,span){color:#e0f7ec}
+.flowline button:not(:last-child):after{content:'→';position:absolute;left:100%;width:30px;top:50%;transform:translateY(-50%);color:#bd5429;text-align:center;font:24px Arial}
+.flowline button:hover,.branches button:hover,.story button:focus-visible{outline:3px solid #e88750;outline-offset:2px}
+.fork{text-align:center;margin:26px auto 0;background:#e5efe9;border-radius:18px;padding:14px 20px 22px}
+.branches{display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:790px;margin:24px auto 0;position:relative}
+.branches:before{content:'';position:absolute;left:24%;right:24%;top:-14px;height:14px;border:2px solid #659587;border-bottom:none;border-radius:8px 8px 0 0}
+.branches:after{content:'';position:absolute;left:50%;top:-23px;height:10px;border-left:2px solid #659587}
+.branches button{text-align:center;font-size:14px;padding:10px}
+.branches strong{color:var(--green)}
+#stepDialog{margin:auto;width:min(900px,94vw);max-height:90dvh;border:0;padding:0;border-radius:20px;color:var(--ink);background:#fafcf9;overscroll-behavior:contain}
+#stepDialog::backdrop{background:#092d28aa}
+body:has(#stepDialog[open]){overflow:hidden}
+.stepbar,#stepNav{background:#e4f0e9;padding:12px 22px;font-size:16px}
+.stepbar{position:sticky;top:0;z-index:1}
+.stepbar button,#stepNav button{font:inherit;color:#155949;font-weight:bold;background:white;border:1px solid #aecabe;border-radius:10px;padding:8px 12px}
+#stepBody{padding:22px 30px}
+#stepBody .qpart{padding:0;border:0;gap:4%}
+#stepBody .qpart>*{width:48%}
+#stepBody .qticket{padding:18px}
+@media(max-width:1080px){
+.flowline{gap:20px}.flowline button{padding:12px 7px}.flowline button:not(:last-child):after{width:22px;font-size:18px}.flowline small{font-size:13px}
+}
+@media(max-width:940px){
+.flowhead .routeart{display:none}.flowline{grid-template-columns:1fr;gap:16px}
+.flowline button{display:flex;align-items:center;gap:12px;padding:9px 12px}
+.flowline span{gap:8px;margin:0}.flowline svg{width:22px;height:22px}
+.flowline strong{font-size:16px}.flowline small{margin-left:auto}
+.flowline button:not(:last-child):after{content:'↓';left:22px;top:100%;transform:none;line-height:16px}
+.fork{margin-top:18px;padding:12px}.branches{gap:10px}.branches strong{font-size:16px}.branches button{font-size:12px;padding:8px 2px}
+.flowlabel{font-size:12px;margin:14px 0 8px}
+}
+@media(max-width:860px){#stepBody .qpart>*{width:100%}#stepBody{padding:16px}.stepbar,#stepNav{font-size:14px;padding:10px}.stepbar button,#stepNav button{padding:7px}.flowline button{gap:7px}}
+@media(max-width:390px){.flowline svg{display:none}.flowline button{padding:8px}.flowline small{font-size:12px}.flowlabel{gap:5px}.flowlabel strong{font-size:16px}}
 
 </style>
 </head>
@@ -1406,53 +1442,76 @@ body.quick .readerbar{position:sticky;top:0;background:var(--bg);z-index:10}
   const go = (tab,label)=>`<button class="qgo" data-jump="${tab}">${label} <span aria-hidden="true">↗</span></button>`;
   const score = model=>stats.model_summary_ci95.find(r=>r.subset==='sffs_selected' && r.model===model).mcc_mean;
   const bar = (label,model)=>`<div class="qbar"><span>${label}</span><b>${score(model).toFixed(4)}</b><div class="qtrack"><i style="width:${score(model)*100}%"></i></div></div>`;
-  modules.quick = () => `<article class="story">
-    <div class="qhero">
-      <div><div class="qk">DATACO &nbsp; / &nbsp; 配送風險研究</div>
-      <h1>下單時，能預測<br><em>配送會不會延遲嗎？</em></h1>
-      <p>可以。用<strong>配送方式和下單小時</strong>查表，主測試的預警結果就和雙欄模型逐筆相同。加入下單小時，比只看配送方式多判對 <strong>916 筆品項</strong>。</p>
-      <p class="qprompt">要決定客服先查哪一單，可用 11 欄 XGBoost 排序。若只需標記是否有延遲風險，先用雙欄規則。</p>
-      <svg class="routeart" viewBox="0 0 440 88" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round">
-      <path d="M5 68H420" opacity=".2"/><path d="M24 49C24 9 102 10 119 34S175 63 210 33S277 12 303 30" stroke-dasharray="5 6" opacity=".6"/>
-      <path d="M12 32l22-10 22 10v24L34 67 12 56Z" fill="#ffd483"/><path d="M12 32l22 11 22-11M34 43v24M23 27l22 11v10"/>
-      <path d="M288 56V14h72v42Z" fill="#1b695d"/><path d="M360 26h24l17 19v11h-41Z" fill="#ffb274"/><path d="M368 32h12l10 12h-22Z" fill="white"/>
-      <path d="M279 38h-26m26 9h-15m54-13h18m-7-7 7 7-7 7" stroke="#e88349" stroke-width="4"/>
-      <g fill="#163c36"><circle cx="306" cy="58" r="10"/><circle cx="382" cy="58" r="10"/></g><g fill="white"><circle cx="306" cy="58" r="5"/><circle cx="382" cy="58" r="5"/></g></svg>
-      </div>
-      <nav class="qticket roadmap" aria-label="報告架構">
-      <div class="qk">報告架構　／　點選查看各段重點</div>
-      ${[
-        ['研究問題','只用下單時已知的資訊，預警配送延遲。','data'],
-        ['資料與切分',fmtInt(pop.pop_orders)+' 張訂單，'+fmtPct(pop.late_rate,2)+' 的品項延遲。同一訂單的品項一起切分。','data'],
-        ['特徵選取','從 53 個原始欄位出發，模型最後保留預定出貨天數和下單小時。','signal'],
-        ['模型比較','主測試中，雙欄規則與雙欄模型的 MCC 同為 0.4951。','models'],
-        ['統計檢定','加入下單小時後，MCC 提升 0.0402，通過多重比較校正。','proof'],
-        ['結論與限制','依用途選擇預警或排序，上線前用新訂單驗證。','decision']
-      ].map(([title,line,id],i)=>`<a href="#${id}"><b>0${i+1}</b><span><strong>${title}</strong>${line}</span><span aria-hidden="true">↓</span></a>`).join('')}
-      </nav></div>
-      <section class="qpart" id="data"><div><div class="qk">01–02　／　研究設計</div><h2>結帳時，哪些資料已經知道？</h2>
-      <p>我們要預測實際出貨天數是否超過預定天數。實際天數與配送結果要等出貨後才知道，拿來訓練等於先告訴模型答案。</p>${go('leakage','查看欄位稽核')}</div>
-      <div class="qnote"><strong>${fmtInt(pop.pop_orders)} 張訂單</strong><p>排除取消與疑似詐欺後，留下 ${fmtInt(pop.pop_rows)} 筆商品明細，其中 ${fmtPct(pop.late_rate,2)} 延遲。</p><p>同張訂單可能有多件商品。按訂單分組後，訓練集與測試集沒有重複訂單。</p></div></section>
-      <div class="qpart" id="signal"><div><div class="qk">03　／　特徵選取</div><h2>為什麼要看下單小時？</h2><p>試著切換配送方式，比較上午 11 點和中午的延遲率。不同配送方式的時段差距不同，單看配送方式會漏掉這個訊號。</p><p>查表規則使用配送方式，模型選出的則是預定出貨天數。兩者都搭配下單小時。</p></div>
+  const steps = [
+    ['研究問題','結帳時能預警嗎？','M9 8a3 3 0 1 1 5 2.3Q12 12 12 14M12 17v.2M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0'],
+    ['資料處理','按訂單分組切分','M3 6a9 3.5 0 1 0 18 0 9 3.5 0 1 0-18 0v12a9 3.5 0 0 0 18 0V6M3 12a9 3.5 0 0 0 18 0'],
+    ['特徵選取','找出兩個關鍵欄位','M2 4h20l-8 9v6l-4 2v-8Z'],
+    ['模型比較','雙欄規則打平模型','M3 3v18h19M8 17v-6m5 6V5m5 12V5'],
+    ['統計檢定','加上時段有幫助嗎？','M12 2 3 6v5q0 7 9 11 9-4 9-11V6ZM8 12l3 3 5-6'],
+    ['應用與限制','預警或排序？','M4 21V4h7q3 4 10 1v10q-7 3-10-1H4']
+  ];
+  const panels = [
+    () => `<h2>顧客剛結帳，能先知道配送風險嗎？</h2>
+      <p>客服想在出貨前找出可能延遲的品項。研究把「實際出貨天數超過預定天數」定義為延遲，並且只用下單當下已知的資訊預測。</p>
+      <div class="qnote"><strong>怎麼衡量預警效果？</strong><p>用 MCC 同時衡量準時與延遲兩類的判斷表現。接下來先處理同張訂單有多件商品的問題。</p></div>${go('overview','查看研究設計')}`,
+    () => `<h2>同一張訂單的商品要一起切分</h2><p>原始資料有 180,519 筆品項。排除取消與疑似詐欺後，留下 ${fmtInt(pop.pop_orders)} 張訂單，共 ${fmtInt(pop.pop_rows)} 筆品項，延遲率為 ${fmtPct(pop.late_rate,2)}。</p>
+      <div class="qnote"><strong>避免模型提前看到答案</strong><p>移除實際出貨天數、配送結果等事後資訊。按訂單編號分組，確保訓練集和測試集沒有重複訂單。</p></div>${go('leakage','查看欄位稽核')}`,
+    () => `<div class="qpart" id="signal"><div><div class="qk">03　／　特徵選取</div><h2>為什麼要看下單小時？</h2><p>試著切換配送方式，比較上午 11 點和中午的延遲率。不同配送方式的時段差距不同，單看配送方式會漏掉這個訊號。</p><p>查表規則使用配送方式，模型選出的則是預定出貨天數。兩者都搭配下單小時。</p></div>
       <section class="qticket"><div class="qk">訓練資料　／　互動比較</div><h2>晚一小時下單，差多少？</h2>
       <label for="delivery">配送方式</label><select id="delivery">${Object.entries(modes).map(([key,label])=>`<option ${key===delivery?'selected':''} value="${key}">${label} · ${key}</option>`).join('')}</select>
       <div id="qresult" aria-live="polite">${comparison()}</div>
       <small>訓練資料中各小時的延遲率。這是歷史紀錄，不能據此認定中午是所有業者的截單時間。</small>
       ${go('sandbox','查其他下單時段')}</section>
     </div>
-    <section class="qpart" id="models"><div><div class="qk">04　／　模型比較</div><h2>複雜模型有多判對嗎？</h2>
+    `,
+    () => `<section class="qpart" id="models"><div><div class="qk">04　／　模型比較</div><h2>複雜模型有多判對嗎？</h2>
     <p>在主測試（seed 42）中，單欄規則的 MCC 是 0.4549。雙欄規則提高到 0.4951，所有雙欄模型與 11 欄樹集成模型都給出相同的分類結果。</p>
     <p>換 30 種切分方式比較平均表現，雙欄規則仍與雙欄隨機森林、XGBoost 和 AdaBoost 並列第一。</p>
     ${go('integration','看全部 12 組結果')}</div>
     <div class="qscores"><h3>30 次切分的平均分數（MCC）</h3>
     ${bar('只看配送方式','rule_mode')}${bar('配送方式＋下單小時','rule_mode_hour')}${bar('雙欄隨機森林','random_forest')}
     <small>長條從 0 畫到 1。MCC 同時考慮準時和延遲有沒有判對，1 代表全對，0 代表沒有相關，負值代表傾向判反。0.5018 不能解讀成答對 50.18%。</small></div></section>
-    <section class="qpart" id="proof"><div><div class="qk">05　／　統計檢定</div><h2>會不會只是剛好分到好考題？</h2>
-    <p>30 次切分重複用到同一批訂單，適合看表現是否穩定。要判斷加上下單小時的改善有多可靠，我們另看事先指定的一次測試（seed 42）。</p>
-    <details open><summary>怎麼檢查這個差距？</summary><p>從 12,580 張測試訂單中，以整張訂單為單位，允許重複抽取，組成 2,000 份樣本。加入小時後，MCC 提高 0.0402，95% 信賴區間為 0.0356 到 0.0449。考慮同時做了 36 組比較後，這組差異仍達統計顯著。</p></details></div>
-    <div class="qnote" id="decision"><div class="qk">06　／　結論與限制</div><strong>客服可以怎麼用？</strong><p>只要發出預警，用雙欄規則即可。若每天只能查部分訂單，可用 11 欄 XGBoost 排序，30 次切分平均 PR-AUC 為 0.8533。</p><p>集成模型尚未做跨時間驗證，結果也不涵蓋取消或疑似詐欺訂單。</p><p>上線前，先拿近期新訂單測試，記錄漏掉多少延遲、又誤報多少準時訂單。這份歷史資料無法保證新訂單也有相同規律。</p></div></section>
-    <footer>想追查每個步驟的證據？ ${go('overview','進入完整研究版')}</footer>
+    `,
+    () => `<h2>加上下單小時，真的有差嗎？</h2><p>主測試中，雙欄規則比只看配送方式多判對 916 筆品項，原先判對的品項也都維持正確。</p>
+      <div class="qnote"><strong>MCC 提升 0.0402</strong><p>從 12,580 張測試訂單按整張訂單重抽 2,000 次，得到 95% 信賴區間 0.0356 至 0.0449。經 36 組比較的 Holm 校正後，差異仍顯著。</p></div>
+      <p>另做的 30 次切分使用重疊資料，只用來觀察穩定度。</p>${go('integration','查看模型與檢定')}`,
+    () => `<h2>依客服要做的決定選方法</h2><p><strong>只需標記風險</strong>　用配送方式和下單小時查表，主測試的分類結果與雙欄模型逐筆相同。</p>
+      <p><strong>需要排查順序</strong>　若人力有限，可用 11 欄 XGBoost 排序，30 次切分平均 PR-AUC 為 0.8533。</p>
+      <div class="qnote"><strong>上線前再驗證</strong><p>集成模型尚未用未來時段資料驗證。先用近期訂單檢查漏報和誤報，結果也不適用於取消或疑似詐欺訂單。</p></div>${go('defense','練習報告答辯')}`
+  ];
+  modules.quick = () => `<article class="story">
+    <div class="flowhead"><div><div class="qk">DATACO　／　配送風險研究</div>
+    <h1>下單時，能預測配送延遲嗎？</h1>
+    <p>可以。主測試中，用<strong>配送方式和下單小時</strong>查表，比只看配送方式多判對 <strong>916 筆品項</strong>。</p></div><svg class="routeart" viewBox="0 0 440 88" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round">
+      <path d="M5 68H420" opacity=".2"/><path d="M24 49C24 9 102 10 119 34S175 63 210 33S277 12 303 30" stroke-dasharray="5 6" opacity=".6"/>
+      <path d="M12 32l22-10 22 10v24L34 67 12 56Z" fill="#ffd483"/><path d="M12 32l22 11 22-11M34 43v24M23 27l22 11v10"/>
+      <path d="M288 56V14h72v42Z" fill="#1b695d"/><path d="M360 26h24l17 19v11h-41Z" fill="#ffb274"/><path d="M368 32h12l10 12h-22Z" fill="white"/>
+      <path d="M279 38h-26m26 9h-15m54-13h18m-7-7 7 7-7 7" stroke="#e88349" stroke-width="4"/>
+      <g fill="#163c36"><circle cx="306" cy="58" r="10"/><circle cx="382" cy="58" r="10"/></g><g fill="white"><circle cx="306" cy="58" r="5"/><circle cx="382" cy="58" r="5"/></g></svg></div>
+    <div class="flowlabel"><strong>研究流程</strong>點選任一步驟，查看重點與證據</div>
+    <nav class="flowline" aria-label="研究流程">${steps.map(([title,line,path],i)=>`
+      <button type="button" data-step="${i}" aria-haspopup="dialog"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>0${i+1}</span>
+      <strong>${title}</strong><small>${line}</small></button>`).join('')}</nav>
+    <div class="fork"><strong>客服要做什麼決定？</strong><div class="branches">
+      <button data-step="5"><small>判斷是否延遲</small><strong>雙欄規則</strong>主測試 MCC 0.4951</button>
+      <button data-step="5"><small>決定先查哪一單</small><strong>11 欄 XGBoost</strong>平均 PR-AUC 0.8533</button></div></div>
+    <dialog id="stepDialog" aria-labelledby="stepName"><div class="stepbar"><strong id="stepName"></strong><button data-close>返回流程圖 ×</button></div><div id="stepBody"></div><div id="stepNav"></div></dialog>
     </article>`;
+  document.addEventListener('click', e=>{
+    const box=document.getElementById('stepDialog');
+    if(!box) return;
+    if(e.target===box || e.target.closest('[data-close]')) {box.close();return}
+    const button=e.target.closest('[data-step]');
+    if(!button) return;
+    const i=Number(button.dataset.step);
+    box.querySelector('#stepName').textContent='0'+(i+1)+' / 06　'+steps[i][0];
+    box.querySelector('#stepBody').innerHTML=panels[i]();
+    box.querySelector('#stepNav').innerHTML=(i?`<button data-step="${i-1}">← ${steps[i-1][0]}</button>`:'<span></span>')+
+      (i<5?`<button data-step="${i+1}">${steps[i+1][0]} →</button>`:'<button data-close>完成，回到流程圖</button>');
+    if(!box.open) box.showModal();
+    box.scrollTop=0;
+    box.querySelector('[data-close]').focus({preventScroll:true});
+  });
   document.addEventListener('change', e=>{
     if(e.target.id==='delivery'){
       delivery=e.target.value;
