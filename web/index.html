@@ -891,6 +891,43 @@ body:has(#stepDialog[open]){overflow:hidden}
 .flowlabel strong{font-size:18px}
 #flowMode{font-size:14px}
 }
+#stepDialog{width:min(980px,96vw);background:#f5f8f5}
+#stepDialog[open]{display:flex;flex-direction:column;overflow:hidden}
+#stepBody{overflow:auto;padding:0 26px 12px;overscroll-behavior:contain}
+.stepbar,#stepNav{flex:none}
+#stepNav{padding:8px 20px}
+.trail{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:24px;background:#f5f8f5;padding:14px 0;border-bottom:1px solid #d3e1db}
+.trail button{flex:1;position:relative;font:inherit;font-weight:bold;font-size:16px;background:white;color:#135346;border:1px solid #a2beb3;border-radius:10px;padding:6px 0}
+.trail button:not(:last-child):after{content:'→';position:absolute;left:100%;width:26px;pointer-events:none;color:#b45122}
+.trail button:hover,.trail button:focus-visible{background:#155949;color:white}
+.chain{display:grid;gap:25px;margin:14px 0 22px}
+.stage{position:relative;background:white;border:1px solid #c9dbd2;border-radius:14px;padding:16px 18px}
+.stage:focus{outline:2px solid #df753d;outline-offset:-2px}
+.stage:not(:last-child):after{content:'↓';position:absolute;top:100%;left:36px;font:22px/25px Arial;color:#b45122}
+.story .stage h2{display:flex;align-items:center;text-wrap:initial;gap:10px;font-size:20px;margin:0 0 12px}
+.stage h2 span{background:#155949;color:white;white-space:nowrap;font:700 14px/1.6 var(--mono);padding:3px 9px;border-radius:8px}
+.stage dl{display:grid;grid-template-columns:1fr 1fr 1.1fr;gap:18px;margin:0;font-size:15px;line-height:1.6}
+.stage dt{font-size:14px;color:#116552;font-weight:bold;margin-bottom:3px}
+.stage dd{margin:0}
+.stage dl div:last-child{background:#edf6f0;border-radius:9px;padding:9px 12px;margin-top:-9px}
+.stage dl div:last-child dt{color:#a4431b}
+.handoff{border-left:4px solid #dd773b;padding:12px 16px;background:#fff1e5;margin-top:14px;font-size:16px}
+.handoff b{display:block}
+@media(max-width:760px){
+#stepDialog{max-height:94dvh}
+#stepBody{padding:0 10px 8px}
+.trail{gap:12px;padding:9px 0}
+.trail button{font-size:13px;line-height:1.3;min-height:44px;padding:4px 0}
+.trail button:not(:last-child):after{width:14px;top:50%;transform:translateY(-50%)}
+.stage{padding:14px 10px}
+.story .stage h2{font-size:17px}
+.stage dl{grid-template-columns:1fr;gap:9px}
+.stage dl div{display:grid;grid-template-columns:34px 1fr;gap:5px}
+.stage dl div:last-child{margin:0 -5px;padding:8px 5px}
+#stepNav{padding:8px}
+}
+@media(max-width:375px){.stepbar,#stepNav{font-size:12px}.trail button{font-size:12px}}
+.fieldList{font-size:15px;border-top:1px solid #d5e2d9;padding-top:9px;margin-top:12px}.story .fieldList p{margin:5px 0}
 
 </style>
 </head>
@@ -1508,35 +1545,85 @@ body:has(#stepDialog[open]){overflow:hidden}
   let detailed = true;
   const labels = ['為什麼','結果','下一步'];
   const explain = i => logic[i].map((text,j)=>`<span class="reason"><em>${labels[j]}</em><span>${text}</span></span>`).join('');
-  const panels = [
-    () => `<h2>顧客剛結帳，能先知道配送風險嗎？</h2>
-      <p>客服想在出貨前找出可能延遲的品項。研究把「實際出貨天數超過預定天數」定義為延遲，並且只用下單當下已知的資訊預測。</p>
-      <div class="qnote"><strong>怎麼衡量預警效果？</strong><p>用 MCC 同時衡量準時與延遲兩類的判斷表現。MCC 為 1 代表全部判對，0 代表預測與實際結果沒有相關。</p></div>${go('overview','查看研究設計')}`,
-    () => `<h2>同一張訂單的商品要一起切分</h2><p>原始資料有 180,519 筆品項。排除取消與疑似詐欺後，留下 ${fmtInt(pop.pop_orders)} 張訂單，共 ${fmtInt(pop.pop_rows)} 筆品項，延遲率為 ${fmtPct(pop.late_rate,2)}。</p>
-      <div class="qnote"><strong>避免模型提前看到答案</strong><p>移除實際出貨天數、配送結果等事後資訊。按訂單編號分組，確保訓練集和測試集沒有重複訂單。</p></div>${go('leakage','查看欄位稽核')}`,
-    () => `<div class="qpart" id="signal"><div><div class="qk">03　／　特徵選取</div><h2>為什麼要看下單小時？</h2><p>從 53 個原始欄位出發，審查哪些資訊在下單時可用，並從時間衍生月、星期和小時，整理出 16 個候選特徵。去除重複與高度相關的欄位後剩 11 欄。</p><p>逐步搜尋欄位組合（SFFS）選出預定出貨天數和下單小時。在這份資料裡，配送方式與預定出貨天數一一對應，所以查表規則用配送方式搭配下單小時。</p><p>切換配送方式，比較上午 11 點和中午的延遲率，就能看出時段差距會隨配送方式改變。</p></div>
-      <section class="qticket"><div class="qk">訓練資料　／　互動比較</div><h2>晚一小時下單，差多少？</h2>
+  // 每層依序為導覽標籤、標題、方法、理由、結果。
+  const layers = [
+    [
+      ['需求','確認預警時點','把客服的決策時點定在顧客送出訂單的那一刻。','若等到實際出貨才判斷，客服已經錯過提前提醒的機會。','模型只能使用結帳時已知的欄位，出貨後的資訊留給事後評估。'],
+      ['標籤','定義何謂延遲','沿用 DataCo 的 Late_delivery_risk，比較實際與預定出貨天數。','每種配送方式承諾的天數不同，不能對所有訂單套用同一個天數門檻。','實際天數超過預定天數標為 1，否則標為 0。這是資料集定義，沒有外部交付紀錄可核對。'],
+      ['單位','分清品項與訂單','對照訂單編號和品項標籤，檢查同一張訂單內的結果是否一致。','一張訂單可能買多件商品。逐筆計算時，多品項訂單占的比重較大。','原始 65,752 張訂單有 180,519 筆品項。每筆品項算一次預測，切分與重抽則以整張訂單為單位。'],
+      ['指標','把兩種客服需求分開評估','用 MCC 比較是否延遲的分類，用 PR-AUC 比較風險分數的排序。','客服既要避免誤報，也不想漏掉延遲。人力有限時還要決定先查哪一單。','MCC 綜合四種判斷結果，1 代表全對。PR-AUC 越高，通常越能把延遲品項排在前面。']
+    ],
+    [
+      ['界定母體','排除沒有出貨的紀錄','核對訂單狀態和配送結果，排除取消 3,692 筆及疑似詐欺 4,062 筆。','這 7,754 筆都標為未延遲，實際上沒有出貨。把它們當作準時會低估延遲比例。','180,519 → 172,765 筆品項。延遲仍有 98,977 筆，分母縮小，比例從 54.83% 升至 57.29%。'],
+      ['查重疊','先檢查逐筆切分的風險','模擬隨機按品項切分，取訓練集與測試集的訂單編號交集。','同一張訂單的品項共用配送結果，拆到兩邊可能讓測試表現過於樂觀。','兩邊有 22,595 張重複訂單，占多品項訂單的 51.5%。因此改按訂單切分。'],
+      ['分組切分','保留獨立的主測試集','用 GroupShuffleSplit 按訂單編號切成 80% 和 20%，固定 seed 42。','所有模型都要在相同且訓練時沒見過的訂單上比較。','訓練 50,317 張，測試 12,580 張，重疊為 0。測試集共 34,272 筆品項。'],
+      ['折內處理','只讓訓練資料決定轉換方式','訓練集內做三折分層分組交叉驗證，每折分開學習補值、編碼和縮放參數。','若先對全資料計算轉換參數，驗證資料的分布會提前影響訓練。','樹模型用序數編碼，不縮放。SVM 用獨熱編碼和標準化。各折的訂單互不交叉。'],
+      ['時間驗證','另開一條時間切分路徑','按每張訂單最早的下單時間排序，以 2017-07-10 為切點，前 80% 訓練、後 20% 測試。','隨機分組未必能代表未來，較晚的訂單還有 19 種訓練期未見的新品類。','保留未來區段檢驗特徵與部分模型。這項補充驗證只涵蓋報告第 1 部分。']
+    ],
+    [
+      ['53 欄','逐欄檢查下單時能否取得','對 53 個原始欄位做時點審查，區分預測目標、識別碼、事後資訊與候選輸入。','實際出貨天數、出貨日期與配送結果會透露答案。付款類型也可能間接反映事後狀態。','移除直接洩漏欄位及付款類型 Type。資料中 19,616 筆 CASH 與 CLOSED 完全對應。訂單編號只用於分組。'],
+      ['16 欄','把可用資料整理成候選特徵','從下單時間拆出月、星期、小時，搭配配送、商品、地區、客群及金額資訊。','整個時間戳很少重複，拆開後能比較不同日期中相同時段的訂單。','形成 6 個類別與 10 個數值特徵，共 16 欄。這個數量已包含 3 個衍生時間欄位。'],
+      ['11 欄','Filter｜去除重複資訊與共線性','檢查變異數、欄位對應、相關係數與變異數膨脹因子（VIF），再用互資訊和卡方檢視單欄訊號。','配送方式與預定天數一一對應，部門與商品類別層級重疊。銷售額、品項總額和折扣金額的 VIF 極高。','移除配送方式與部門，保留預定天數及較細的商品類別。再移除上述 3 個金額欄，16 − 2 − 3 = 11，剩餘 VIF 最高 1.30。'],
+      ['2 欄','Wrapper｜用 SFFS 搜尋欄位組合','在訓練訂單的 25% 子集上，用決策樹和三折分組驗證，逐步加入特徵，並允許回頭移除已選欄位。比較 1 至 6 欄的 MCC。','下單小時單獨的互資訊只有 0.0020，但不同配送方式的時段差距不同。只按單欄排名可能漏掉交互作用。','選出預定出貨天數和下單小時。從 1 欄到 2 欄，交叉驗證 MCC 由 0.4642 升至 0.5023。'],
+      ['驗證','Embedded 與排列重要性｜交叉核對選擇','對照 ExtraTrees、隨機森林和 XGBoost 的重要性，打亂驗證折的單一欄位，再換 5 種切分重做選取。','檢查模型是否真的依賴這兩欄，以及換一批訓練訂單後會不會選到不同組合。','打亂預定天數和下單小時，MCC 分別下降約 0.498 和 0.056。5 次都選出同一對特徵，平均 Jaccard 為 1。']
+    ],
+    [
+      ['建基準','先建立兩條可解釋的規則','用訓練資料按配送方式、配送方式 × 下單小時分別查表。延遲比例超過 50% 判延遲，沒見過的組合用多數類。','先看簡單規則能做到多少，再判斷複雜模型是否帶來額外價值。','在這份資料中，配送方式與預定天數一一對應。規則查配送方式，雙欄模型讀預定天數，兩者都能搭配小時。'],
+      ['配對實驗','固定訂單，同時比較模型與欄位數','隨機森林、XGBoost、AdaBoost、Nystroem RBF SVM 與 SVC RBF 各跑 11 欄和 2 欄，再加兩條規則。','讓所有方法面對相同測試訂單，才能分辨差異來自模型、特徵或切分。','共 12 組設定，主切分加 30 次共用切分，合計 372 次執行。正式 SVC 訓練上限為 12,000 筆。'],
+      ['調參','把模型選擇留在訓練集內','對機器學習模型以三折分組驗證做 RandomizedSearchCV，各試 10 組參數。','用測試集挑參數會高估最終表現。兩條規則直接從訓練集建表，無須調參。','依平均驗證 MCC 選參數，重新訓練後，在同一批 34,272 筆主測試品項逐筆比較。'],
+      ['比分類','比對分數，也核對每一筆預測','先看主測試 MCC，再比對逐筆分類與混淆矩陣。','相同分數可能來自不同錯誤，客服實際收到的提醒也可能不同。','雙欄規則、5 個雙欄模型及 3 個 11 欄樹集成逐筆一致，MCC 都是 0.4951。單欄規則為 0.4549。'],
+      ['比排序','用連續分數比較風險排序','針對能輸出風險分數的模型，改看主測試 PR-AUC。','即使使用同一門檻時分類相同，門檻內部的風險順序仍可能不同。','11 欄 XGBoost 為 0.8531，隨機森林為 0.8516。兩者很接近，不能只憑這一次分數宣稱勝出。']
+    ],
+    [
+      ['配對','先固定比較基準','鎖定 seed 42，按同一批 12,580 張訂單逐筆配對各方法的預測，統一用雙欄減單欄表示改善。','若測試訂單不同，差距可能來自題目難度。統一相減方向也能避免看反正負號。','雙欄規則比單欄規則高 0.4951 − 0.4549 = 0.0402。接著估計這個差距的不確定性。'],
+      ['重抽','按訂單做分群 Bootstrap','每次有放回地抽 12,580 張訂單，保留整張訂單的全部品項，對兩個方法使用同一份樣本。重複 2,000 次。','同一張訂單的品項有共同配送結果。整張一起抽，才能保留這種關聯。','MCC 改善的 95% 信賴區間為 0.0356 至 0.0449，整段都大於 0。'],
+      ['校正','對 36 組比較做 Holm 校正','把多組比較的 p 值一起校正，再判斷哪些差異達到顯著。','同時比較的組數越多，偶然出現顯著差異的機會越高。','14 組顯著，21 組預測完全相同，1 組有差距但未達顯著。加入下單小時的改善仍顯著。'],
+      ['查錯誤','用 McNemar 補查改判方向','逐品項計算兩種方法一對一錯的次數，對照可配對的 11 組檢定。','把 MCC 差距換成實際多判對幾筆。此法未處理同訂單內相關，因此只當輔助。','雙欄規則修正 916 筆錯誤，原本判對而改錯的有 0 筆。11 組結論都與分群重抽一致。'],
+      ['穩定度','換 30 次切分，觀察表現波動','比較各方法平均 MCC、PR-AUC，並參考配對檢定與 Friedman 排名。','同一批訂單會重複出現在不同切分，30 次結果不能視作獨立實驗。','雙欄規則平均 MCC 為 0.5018。11 欄 XGBoost 與隨機森林平均 PR-AUC 為 0.8533、0.8522。這些數字用於描述穩定性。']
+    ],
+    [
+      ['預警','情境一｜只需決定是否提醒','用配送方式與下單小時查訓練資料的延遲比例，超過一半就標記。','主測試中，雙欄規則與雙欄模型逐筆相同，客服也能直接追查規則依據。','建議先試行雙欄規則。主測試抓到 11,496 筆延遲，誤報 1,418 筆，漏掉 8,226 筆，仍有漏報風險。'],
+      ['排序','情境二｜每天只能檢查部分訂單','使用 11 欄 XGBoost 或隨機森林輸出的風險分數排序，再按客服人力設定檢查筆數。','分類只有兩種結果，無法細分同樣被標記的品項誰更急。','兩者平均 PR-AUC 分別為 0.8533、0.8522。可列為試用候選，現有證據不足以判定哪一個一定更好。'],
+      ['適用範圍','確認哪些結論可沿用','分開檢查研究母體、時間切分與標籤定義。','未出貨訂單已排除，歷史時段的差異也不能證明更改下單時間能防止延遲。','未來 20% 資料上，雙欄決策樹與 Nystroem RBF 的 MCC 為 0.5135。這個結果不能套用到尚未做時間驗證的集成模型。'],
+      ['試行','上線前｜用新訂單驗收','建議先保留一段近期訂單做模擬。將品項彙整成訂單後，比較相同查核量下的命中率、漏報與誤報。','研究計分用的是品項，客服實際聯絡的是訂單。如果同一訂單被重複提醒，會浪費人力。','待驗證：由客服確認可接受的漏報與工作量，再決定是否上線。現有實驗未衡量實際節省的成本。']
+    ]
+  ];
+
+  const links = [['overview','查看研究設計'],['leakage','查看欄位稽核'],['sandbox','查看特徵選取實驗'],['integration','看全部 12 組結果'],['integration','查看統計檢定'],['defense','練習報告答辯']];
+  function evidence(i){
+    if(i===2) return `<section class="qticket"><div class="qk">訓練資料　／　互動比較</div><h2>晚一小時下單，差多少？</h2>
       <label for="delivery">配送方式</label><select id="delivery">${Object.entries(modes).map(([key,label])=>`<option ${key===delivery?'selected':''} value="${key}">${label} · ${key}</option>`).join('')}</select>
       <div id="qresult" aria-live="polite">${comparison()}</div>
       <small>訓練資料中各小時的延遲率。這是歷史紀錄，不能據此認定中午是所有業者的截單時間。</small>
-      ${go('sandbox','查其他下單時段')}</section>
-    </div>
-    `,
-    () => `<section class="qpart" id="models"><div><div class="qk">04　／　模型比較</div><h2>複雜模型有多判對嗎？</h2>
-    <p>在主測試（seed 42）中，單欄規則的 MCC 是 0.4549。雙欄規則提高到 0.4951，所有雙欄模型與 11 欄樹集成模型都給出相同的分類結果。</p>
-    <p>換 30 種切分方式比較平均表現，雙欄規則仍與雙欄隨機森林、XGBoost 和 AdaBoost 並列第一。</p>
-    ${go('integration','看全部 12 組結果')}</div>
-    <div class="qscores"><h3>30 次切分的平均分數（MCC）</h3>
+      </section>`;
+    if(i===3) return `<div class="qscores"><h3>30 次切分的平均分數（MCC）</h3>
     ${bar('只看配送方式','rule_mode')}${bar('配送方式＋下單小時','rule_mode_hour')}${bar('雙欄隨機森林','random_forest')}
-    <small>長條從 0 畫到 1。MCC 同時考慮準時和延遲有沒有判對，1 代表全對，0 代表沒有相關，負值代表傾向判反。0.5018 不能解讀成答對 50.18%。</small></div></section>
-    `,
-    () => `<h2>加上下單小時，真的有差嗎？</h2><p>主測試中，雙欄規則比只看配送方式多判對 916 筆品項，原先判對的品項也都維持正確。</p>
-      <div class="qnote"><strong>MCC 提升 0.0402</strong><p>從 12,580 張測試訂單按整張訂單重抽 2,000 次，得到 95% 信賴區間 0.0356 至 0.0449。經 36 組比較的 Holm 校正後，差異仍顯著。</p></div>
-      <p>另做的 30 次切分使用重疊資料，只用來觀察穩定度。</p>${go('integration','查看模型與檢定')}`,
-    () => `<h2>依客服要做的決定選方法</h2><p><strong>只需標記風險</strong>　用配送方式和下單小時查表，主測試的分類結果與雙欄模型逐筆相同。</p>
-      <p><strong>需要排查順序</strong>　若人力有限，可用 11 欄 XGBoost 排序，30 次切分平均 PR-AUC 為 0.8533。</p>
-      <div class="qnote"><strong>上線前再驗證</strong><p>集成模型尚未用未來時段資料驗證。先用近期訂單檢查漏報和誤報，結果也不適用於取消或疑似詐欺訂單。</p></div>${go('defense','練習報告答辯')}`
-  ];
+    <small>長條從 0 畫到 1。MCC 同時考慮準時和延遲有沒有判對，1 代表全對，0 代表沒有相關，負值代表傾向判反。0.5018 不能解讀成答對 50.18%。</small></div>`;
+    return '';
+  }
+  function fieldList(n){
+    if(n!==1 && n!==2) return '';
+    const cat=['商品類別','市場','訂單地區','顧客分群'];
+    const num=['預定出貨天數','品項數量','商品單價','折扣率','下單月','下單星期','下單小時'];
+    if(n===1){
+      cat.push('配送方式','商品部門');
+      num.push('折扣金額','銷售額','品項總額');
+    }
+    return `<details class="fieldList"><summary>查看這一層的 ${cat.length+num.length} 個欄位</summary>
+      <p><b>類別（${cat.length}）</b>${cat.join('、')}</p><p><b>數值（${num.length}）</b>${num.join('、')}</p></details>`;
+  }
+  function chapter(i){
+    return `<div class="trail" aria-label="跳到各層">${layers[i].map(([name],n)=>`<button data-layer="${n}" aria-controls="stage${n}">${name}</button>`).join('')}</div>
+      <div class="chain">${layers[i].map(([,title,how,why,result],n)=>`
+        <section class="stage" id="stage${n}" tabindex="-1">
+          <h2><span>0${i+1}.${n+1}</span>${title}</h2>
+          <dl>${[['方法',how],['理由',why],['結果',result]].map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+          ${i===2?fieldList(n):''}
+        </section>`).join('')}</div>
+      ${evidence(i)}
+      <div class="handoff"><b>${i===5?'實務驗收':'接到下一步　→　'+steps[i+1][0]}</b>${logic[i][2]}</div>
+      ${go(...links[i])}`;
+  }
   modules.quick = () => `<article class="story">
     <div class="flowhead"><div><div class="qk">DATACO　／　配送風險研究</div>
     <h1>下單時，能預測配送延遲嗎？</h1>
@@ -1566,15 +1653,23 @@ body:has(#stepDialog[open]){overflow:hidden}
       return;
     }
     if(e.target===box || e.target.closest('[data-close]')) {box.close();return}
+    const layer=e.target.closest('[data-layer]');
+    if(layer){
+      const stage=box.querySelector('#stage'+layer.dataset.layer);
+      stage.focus({preventScroll:true});
+      const top=box.querySelector('.trail').getBoundingClientRect().bottom;
+      box.querySelector('#stepBody').scrollTop+=stage.getBoundingClientRect().top-top-12;
+      return;
+    }
     const button=e.target.closest('[data-step]');
     if(!button) return;
     const i=Number(button.dataset.step);
     box.querySelector('#stepName').textContent='0'+(i+1)+' / 06　'+steps[i][0];
-    box.querySelector('#stepBody').innerHTML=`<div class="stepLogic">${explain(i)}</div>`+panels[i]();
+    box.querySelector('#stepBody').innerHTML=chapter(i);
     box.querySelector('#stepNav').innerHTML=(i?`<button data-step="${i-1}">← ${steps[i-1][0]}</button>`:'<span></span>')+
       (i<5?`<button data-step="${i+1}">${steps[i+1][0]} →</button>`:'<button data-close>完成，回到流程圖</button>');
     if(!box.open) box.showModal();
-    box.scrollTop=0;
+    box.querySelector('#stepBody').scrollTop=0;
     box.querySelector('[data-close]').focus({preventScroll:true});
   });
   document.addEventListener('change', e=>{
